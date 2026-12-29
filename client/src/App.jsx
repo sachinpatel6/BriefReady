@@ -4,27 +4,89 @@ import RequestInput from './components/RequestInput.jsx';
 import ResultsView from './components/ResultsView.jsx';
 import { EXAMPLE_REQUEST, MAX_REQUEST_LENGTH } from './data/exampleRequest.js';
 
+function createEditableBrief(brief) {
+  return {
+    overview: brief.overview,
+    featuresText: brief.features.join('\n'),
+    deliverablesText: brief.deliverables.join('\n'),
+    constraints: brief.constraints,
+    dates: brief.dates,
+    responsibilities: brief.responsibilities,
+  };
+}
+
+function createEditableChecklist(list) {
+  return list.map((entry) => ({
+    id: crypto.randomUUID(),
+    item: entry.item,
+    checked: false,
+    custom: false,
+    sourceQuote: entry.sourceQuote,
+    quoteVerified: entry.quoteVerified,
+  }));
+}
+
+function createEditableQuestions(list) {
+  return list.map((entry) => ({
+    id: crypto.randomUUID(),
+    priority: entry.priority,
+    question: entry.question,
+    reason: entry.reason,
+  }));
+}
+
 export default function App() {
   const [requestText, setRequestText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
+  const [editedBrief, setEditedBrief] = useState(null);
+  const [editedChecklist, setEditedChecklist] = useState([]);
+  const [editedQuestions, setEditedQuestions] = useState([]);
+  const [hasEdits, setHasEdits] = useState(false);
+  const [overwritePrompt, setOverwritePrompt] = useState(null); // null | 'analyze' | 'clear'
+
   function handleTryExample() {
     setRequestText(EXAMPLE_REQUEST);
     setError('');
   }
 
-  function handleClear() {
+  function clearAll() {
     setRequestText('');
     setError('');
     setResult(null);
+    setEditedBrief(null);
+    setEditedChecklist([]);
+    setEditedQuestions([]);
+    setHasEdits(false);
+    setOverwritePrompt(null);
   }
 
-  async function handleAnalyze(event) {
-    event.preventDefault();
-    if (loading) return;
+  function handleClear() {
+    if (hasEdits) {
+      setOverwritePrompt('clear');
+      return;
+    }
+    clearAll();
+  }
 
+  function handleBriefChange(nextBrief) {
+    setEditedBrief(nextBrief);
+    setHasEdits(true);
+  }
+
+  function handleChecklistChange(nextChecklist) {
+    setEditedChecklist(nextChecklist);
+    setHasEdits(true);
+  }
+
+  function handleQuestionsChange(nextQuestions) {
+    setEditedQuestions(nextQuestions);
+    setHasEdits(true);
+  }
+
+  async function runAnalysis() {
     const trimmed = requestText.trim();
     if (!trimmed) {
       setError('Please paste a client project request before analyzing.');
@@ -38,6 +100,7 @@ export default function App() {
       return;
     }
 
+    setOverwritePrompt(null);
     setLoading(true);
     setError('');
 
@@ -56,10 +119,36 @@ export default function App() {
       }
 
       setResult(data);
+      setEditedBrief(createEditableBrief(data.brief));
+      setEditedChecklist(createEditableChecklist(data.deliverablesChecklist));
+      setEditedQuestions(createEditableQuestions(data.questions));
+      setHasEdits(false);
     } catch {
       setError('Could not connect to the server. Make sure the backend is running and try again.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  function handleAnalyze(event) {
+    event.preventDefault();
+    if (loading) return;
+
+    if (hasEdits) {
+      setOverwritePrompt('analyze');
+      return;
+    }
+
+    runAnalysis();
+  }
+
+  function handleConfirmOverwrite() {
+    if (overwritePrompt === 'clear') {
+      clearAll();
+      return;
+    }
+    if (overwritePrompt === 'analyze') {
+      runAnalysis();
     }
   }
 
@@ -75,9 +164,23 @@ export default function App() {
           onClear={handleClear}
           loading={loading}
           error={error}
+          overwritePrompt={overwritePrompt}
+          onConfirmOverwrite={handleConfirmOverwrite}
+          onCancelOverwrite={() => setOverwritePrompt(null)}
         />
 
-        {result && <ResultsView result={result} />}
+        {result && editedBrief && (
+          <ResultsView
+            result={result}
+            brief={editedBrief}
+            onBriefChange={handleBriefChange}
+            checklist={editedChecklist}
+            onChecklistChange={handleChecklistChange}
+            questions={editedQuestions}
+            onQuestionsChange={handleQuestionsChange}
+            hasEdits={hasEdits}
+          />
+        )}
       </main>
     </div>
   );

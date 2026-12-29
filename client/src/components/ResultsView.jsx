@@ -1,4 +1,10 @@
 import OriginalRequestView from './OriginalRequestView.jsx';
+import CopyButton from './CopyButton.jsx';
+import {
+  formatBriefForCopy,
+  formatChecklistForCopy,
+  formatQuestionsForCopy,
+} from '../utils/formatCopy.js';
 
 const PRIORITY_STYLES = {
   High: 'border-rose-200 bg-rose-50 text-rose-800',
@@ -23,54 +29,61 @@ function QuoteBadge({ quote, verified }) {
   );
 }
 
-function BriefTextField({ label, value }) {
-  const isTbc = value.trim().toLowerCase() === 'to be confirmed';
-  return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd
-        className={`mt-1 text-sm leading-relaxed ${
-          isTbc ? 'italic text-slate-500' : 'text-slate-900'
-        }`}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
+const INPUT_BASE =
+  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
-function BriefListField({ label, items }) {
-  return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1">
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-900">
-          {items.map((item, idx) => {
-            const isTbc = item.trim().toLowerCase() === 'to be confirmed';
-            return (
-              <li key={idx} className={isTbc ? 'italic text-slate-500' : undefined}>
-                {item}
-              </li>
-            );
-          })}
-        </ul>
-      </dd>
-    </div>
-  );
-}
+export default function ResultsView({
+  result,
+  brief,
+  onBriefChange,
+  checklist,
+  onChecklistChange,
+  questions,
+  onQuestionsChange,
+  hasEdits,
+}) {
+  const { originalRequest, confirmed, unclear, missing, vagueTerms, verification } = result;
 
-export default function ResultsView({ result }) {
-  const {
-    originalRequest,
-    confirmed,
-    unclear,
-    missing,
-    vagueTerms,
-    brief,
-    deliverablesChecklist,
-    questions,
-    verification,
-  } = result;
+  function updateBriefField(field, value) {
+    onBriefChange({ ...brief, [field]: value });
+  }
+
+  function updateChecklistItem(id, patch) {
+    onChecklistChange(checklist.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+  }
+
+  function removeChecklistItem(id) {
+    onChecklistChange(checklist.filter((entry) => entry.id !== id));
+  }
+
+  function addChecklistItem() {
+    onChecklistChange([
+      ...checklist,
+      {
+        id: crypto.randomUUID(),
+        item: '',
+        checked: false,
+        custom: true,
+        sourceQuote: '',
+        quoteVerified: false,
+      },
+    ]);
+  }
+
+  function updateQuestion(id, patch) {
+    onQuestionsChange(questions.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+  }
+
+  function removeQuestion(id) {
+    onQuestionsChange(questions.filter((entry) => entry.id !== id));
+  }
+
+  function addQuestion() {
+    onQuestionsChange([
+      ...questions,
+      { id: crypto.randomUUID(), priority: 'Medium', question: '', reason: '' },
+    ]);
+  }
 
   return (
     <div className="space-y-6">
@@ -87,9 +100,7 @@ export default function ResultsView({ result }) {
         </div>
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
           <p className="text-xs font-medium text-amber-800">Unclear</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900">
-            {unclear.length}
-          </p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900">{unclear.length}</p>
         </div>
         <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
           <p className="text-xs font-medium text-rose-800">Missing</p>
@@ -113,7 +124,6 @@ export default function ResultsView({ result }) {
 
       {/* Confirmed, Unclear, Missing breakdown */}
       <section aria-label="Scope breakdown" className="grid gap-4 lg:grid-cols-3">
-        {/* Confirmed */}
         <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
           <h2 className="text-base font-semibold text-emerald-900">
             Confirmed ({confirmed.length})
@@ -135,7 +145,6 @@ export default function ResultsView({ result }) {
           )}
         </div>
 
-        {/* Unclear */}
         <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-sm">
           <h2 className="text-base font-semibold text-amber-900">Unclear ({unclear.length})</h2>
           {unclear.length === 0 ? (
@@ -153,7 +162,6 @@ export default function ResultsView({ result }) {
           )}
         </div>
 
-        {/* Missing */}
         <div className="rounded-xl border border-rose-200 bg-white p-4 shadow-sm">
           <h2 className="text-base font-semibold text-rose-900">Missing ({missing.length})</h2>
           {missing.length === 0 ? (
@@ -188,7 +196,9 @@ export default function ResultsView({ result }) {
                 key={idx}
                 className="flex flex-col rounded-lg border border-amber-200 bg-amber-50/50 px-3 py-2"
               >
-                <span className="text-sm font-semibold text-amber-900">&ldquo;{entry.term}&rdquo;</span>
+                <span className="text-sm font-semibold text-amber-900">
+                  &ldquo;{entry.term}&rdquo;
+                </span>
                 <span className="mt-0.5 text-xs text-slate-700">{entry.whyVague}</span>
               </li>
             ))}
@@ -196,93 +206,277 @@ export default function ResultsView({ result }) {
         )}
       </section>
 
-      {/* Draft Brief */}
+      {/* Editable Draft Brief */}
       <section
         aria-labelledby="brief-heading"
         className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
-        <h2 id="brief-heading" className="text-base font-semibold text-slate-900">
-          Draft Brief
-        </h2>
-        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <BriefTextField label="Overview" value={brief.overview} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 id="brief-heading" className="text-base font-semibold text-slate-900">
+              Draft Brief
+            </h2>
+            {hasEdits && (
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                Edited
+              </span>
+            )}
           </div>
-          <BriefListField label="Features" items={brief.features} />
-          <BriefListField label="Deliverables" items={brief.deliverables} />
-          <BriefTextField label="Constraints" value={brief.constraints} />
-          <BriefTextField label="Dates" value={brief.dates} />
+          <CopyButton label="Copy brief" getText={() => formatBriefForCopy(brief)} />
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          Edit any field below. For Features and Deliverables, put one item per line.
+        </p>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <BriefTextField label="Responsibilities" value={brief.responsibilities} />
+            <label
+              htmlFor="brief-overview"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Overview
+            </label>
+            <textarea
+              id="brief-overview"
+              rows={2}
+              value={brief.overview}
+              onChange={(e) => updateBriefField('overview', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
           </div>
-        </dl>
+
+          <div>
+            <label
+              htmlFor="brief-features"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Features (one per line)
+            </label>
+            <textarea
+              id="brief-features"
+              rows={4}
+              value={brief.featuresText}
+              onChange={(e) => updateBriefField('featuresText', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="brief-deliverables"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Deliverables (one per line)
+            </label>
+            <textarea
+              id="brief-deliverables"
+              rows={4}
+              value={brief.deliverablesText}
+              onChange={(e) => updateBriefField('deliverablesText', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="brief-constraints"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Constraints
+            </label>
+            <textarea
+              id="brief-constraints"
+              rows={2}
+              value={brief.constraints}
+              onChange={(e) => updateBriefField('constraints', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="brief-dates"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Dates
+            </label>
+            <textarea
+              id="brief-dates"
+              rows={2}
+              value={brief.dates}
+              onChange={(e) => updateBriefField('dates', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="brief-responsibilities"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Responsibilities
+            </label>
+            <textarea
+              id="brief-responsibilities"
+              rows={2}
+              value={brief.responsibilities}
+              onChange={(e) => updateBriefField('responsibilities', e.target.value)}
+              className={`${INPUT_BASE} resize-y`}
+            />
+          </div>
+        </div>
       </section>
 
-      {/* Deliverables Checklist (Confirmed only) */}
+      {/* Editable Deliverables Checklist (Confirmed only) */}
       <section
         aria-labelledby="checklist-heading"
         className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
-        <h2 id="checklist-heading" className="text-base font-semibold text-slate-900">
-          Deliverables Checklist (Confirmed Only)
-        </h2>
-        {deliverablesChecklist.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">
-            No confirmed deliverables yet. Clarify scope with the client first.
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="checklist-heading" className="text-base font-semibold text-slate-900">
+            Deliverables Checklist (Confirmed Only)
+          </h2>
+          <CopyButton label="Copy checklist" getText={() => formatChecklistForCopy(checklist)} />
+        </div>
+
+        {checklist.length === 0 ? (
+          <p className="mt-3 text-sm text-slate-500">
+            No confirmed deliverables yet. Clarify scope with the client first, or add one below.
           </p>
         ) : (
           <ul className="mt-3 space-y-2.5">
-            {deliverablesChecklist.map((entry, idx) => (
+            {checklist.map((entry, idx) => (
               <li
-                key={idx}
-                className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3"
+                key={entry.id}
+                className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
               >
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 inline-block h-4 w-4 shrink-0 rounded border border-emerald-500 bg-emerald-50"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900">{entry.item}</p>
-                  <QuoteBadge quote={entry.sourceQuote} verified={entry.quoteVerified} />
+                <div className="flex items-start gap-3">
+                  <input
+                    id={`checklist-check-${entry.id}`}
+                    type="checkbox"
+                    checked={entry.checked}
+                    onChange={(e) => updateChecklistItem(entry.id, { checked: e.target.checked })}
+                    aria-label={`Mark deliverable ${idx + 1} complete`}
+                    className="mt-2 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <input
+                      type="text"
+                      value={entry.item}
+                      onChange={(e) => updateChecklistItem(entry.id, { item: e.target.value })}
+                      placeholder="Deliverable item"
+                      aria-label={`Deliverable ${idx + 1} text`}
+                      className={`w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                        entry.checked ? 'line-through text-slate-500' : ''
+                      }`}
+                    />
+                    {!entry.custom && (
+                      <QuoteBadge quote={entry.sourceQuote} verified={entry.quoteVerified} />
+                    )}
+                    {entry.custom && (
+                      <span className="mt-1.5 inline-block text-xs text-slate-500">
+                        Added manually
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeChecklistItem(entry.id)}
+                    aria-label={`Remove deliverable ${idx + 1}`}
+                    className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  >
+                    Remove
+                  </button>
                 </div>
               </li>
             ))}
           </ul>
         )}
+
+        <button
+          type="button"
+          onClick={addChecklistItem}
+          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          + Add deliverable
+        </button>
       </section>
 
-      {/* Client Questions ordered High, Medium, Low */}
+      {/* Editable Client Questions ordered High, Medium, Low */}
       <section
         aria-labelledby="questions-heading"
         className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
-        <h2 id="questions-heading" className="text-base font-semibold text-slate-900">
-          Questions for the Client ({questions.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="questions-heading" className="text-base font-semibold text-slate-900">
+            Questions for the Client ({questions.length})
+          </h2>
+          <CopyButton label="Copy questions" getText={() => formatQuestionsForCopy(questions)} />
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          Edit, reorder priority, or add questions. Copy automatically orders them High, Medium,
+          Low.
+        </p>
+
         {questions.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No questions generated.</p>
+          <p className="mt-3 text-sm text-slate-500">No questions listed.</p>
         ) : (
           <ol className="mt-3 space-y-2.5">
             {questions.map((entry, idx) => (
               <li
-                key={idx}
+                key={entry.id}
                 className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
               >
-                <div className="flex flex-wrap items-start gap-2">
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <select
+                    value={entry.priority}
+                    onChange={(e) => updateQuestion(entry.id, { priority: e.target.value })}
+                    aria-label={`Priority for question ${idx + 1}`}
+                    className={`w-28 shrink-0 rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
                       PRIORITY_STYLES[entry.priority] || PRIORITY_STYLES.Low
                     }`}
                   >
-                    {entry.priority}
-                  </span>
-                  <p className="text-sm font-medium text-slate-900">{entry.question}</p>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={entry.question}
+                    onChange={(e) => updateQuestion(entry.id, { question: e.target.value })}
+                    placeholder="Question for the client"
+                    aria-label={`Question ${idx + 1} text`}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeQuestion(entry.id)}
+                    aria-label={`Remove question ${idx + 1}`}
+                    className="self-end rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-center"
+                  >
+                    Remove
+                  </button>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600">{entry.reason}</p>
+                <input
+                  type="text"
+                  value={entry.reason}
+                  onChange={(e) => updateQuestion(entry.id, { reason: e.target.value })}
+                  placeholder="Why this question matters (optional)"
+                  aria-label={`Reason for question ${idx + 1}`}
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                />
               </li>
             ))}
           </ol>
         )}
+
+        <button
+          type="button"
+          onClick={addQuestion}
+          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          + Add question
+        </button>
       </section>
     </div>
   );
