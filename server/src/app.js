@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import { ApiError, analyzeRequestWithGemini } from './gemini.js';
+import { verifyAndCleanAnalysis } from './verifyQuotes.js';
 
 const MAX_REQUEST_LENGTH = 10000;
 
@@ -24,37 +26,43 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Analyze endpoint (Phase 1: input validation + placeholder response).
-// Gemini analysis and quote checking will be added in Phase 2.
-app.post('/api/analyze', (req, res) => {
-  const rawRequest = req.body?.request;
+// Main endpoint: validates request, analyzes via Gemini, verifies quotes on server.
+app.post('/api/analyze', async (req, res, next) => {
+  try {
+    const rawRequest = req.body?.request;
 
-  if (typeof rawRequest !== 'string') {
-    return res.status(400).json({
-      error: 'Please provide your project request as text in the "request" field.',
+    if (typeof rawRequest !== 'string') {
+      return res.status(400).json({
+        error: 'Please provide your project request as text in the "request" field.',
+      });
+    }
+
+    const trimmedRequest = rawRequest.trim();
+
+    if (trimmedRequest.length === 0) {
+      return res.status(400).json({
+        error: 'Please paste a client project request before analyzing.',
+      });
+    }
+
+    if (trimmedRequest.length > MAX_REQUEST_LENGTH) {
+      return res.status(400).json({
+        error: `Request is too long (${trimmedRequest.length} characters). Please keep it under ${MAX_REQUEST_LENGTH} characters.`,
+      });
+    }
+
+    const { data, model, retried } = await analyzeRequestWithGemini(trimmedRequest);
+    const cleaned = verifyAndCleanAnalysis(data, trimmedRequest);
+
+    return res.status(200).json({
+      originalRequest: trimmedRequest,
+      model,
+      retried,
+      ...cleaned,
     });
+  } catch (err) {
+    return next(err);
   }
-
-  const trimmedRequest = rawRequest.trim();
-
-  if (trimmedRequest.length === 0) {
-    return res.status(400).json({
-      error: 'Please paste a client project request before analyzing.',
-    });
-  }
-
-  if (trimmedRequest.length > MAX_REQUEST_LENGTH) {
-    return res.status(400).json({
-      error: `Request is too long (${trimmedRequest.length} characters). Please keep it under ${MAX_REQUEST_LENGTH} characters.`,
-    });
-  }
-
-  return res.status(200).json({
-    status: 'phase1_placeholder',
-    message: 'Request received and validated. Gemini analysis will be connected in Phase 2.',
-    receivedLength: trimmedRequest.length,
-    originalRequest: trimmedRequest,
-  });
 });
 
 // Handle unknown API routes with a clean JSON 404 response.
@@ -64,8 +72,14 @@ app.use('/api', (req, res) => {
   });
 });
 
-// Global error handler (handles malformed JSON, oversized bodies, unexpected errors).
+// Global error handler (handles ApiError, malformed JSON, oversized bodies, unexpected errors).
 app.use((err, req, res, next) => {
+  if (err instanceof ApiError) {
+    return res.status(err.status).json({
+      error: err.message,
+    });
+  }
+
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({
       error: 'Invalid JSON in request body.',
