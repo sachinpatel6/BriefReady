@@ -1,0 +1,17 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test:server": "npm --prefix server test"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
