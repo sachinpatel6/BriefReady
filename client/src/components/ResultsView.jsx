@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import OriginalRequestView from './OriginalRequestView.jsx';
 import CopyButton from './CopyButton.jsx';
 import {
@@ -31,6 +32,35 @@ function QuoteBadge({ quote, verified }) {
 
 const INPUT_BASE =
   'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+
+// Auto-growing textarea so long questions and reasons never clip.
+function AutoGrowTextarea({ value, onChange, placeholder, ariaLabel, className }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const resize = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      className={`${className} resize-none overflow-hidden`}
+    />
+  );
+}
 
 export default function ResultsView({
   result,
@@ -427,7 +457,7 @@ export default function ResultsView({
                 key={entry.id}
                 className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <select
                     value={entry.priority}
                     onChange={(e) => updateQuestion(entry.id, { priority: e.target.value })}
@@ -440,30 +470,28 @@ export default function ResultsView({
                     <option value="Medium">Medium</option>
                     <option value="Low">Low</option>
                   </select>
-                  <input
-                    type="text"
+                  <AutoGrowTextarea
                     value={entry.question}
                     onChange={(e) => updateQuestion(entry.id, { question: e.target.value })}
                     placeholder="Question for the client"
-                    aria-label={`Question ${idx + 1} text`}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    ariaLabel={`Question ${idx + 1} text`}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                   />
                   <button
                     type="button"
                     onClick={() => removeQuestion(entry.id)}
                     aria-label={`Remove question ${idx + 1}`}
-                    className="self-end rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-center"
+                    className="self-end rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-start"
                   >
                     Remove
                   </button>
                 </div>
-                <input
-                  type="text"
+                <AutoGrowTextarea
                   value={entry.reason}
                   onChange={(e) => updateQuestion(entry.id, { reason: e.target.value })}
                   placeholder="Why this question matters (optional)"
-                  aria-label={`Reason for question ${idx + 1}`}
-                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  ariaLabel={`Reason for question ${idx + 1}`}
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs leading-relaxed text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                 />
               </li>
             ))}
