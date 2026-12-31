@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import OriginalRequestView from './OriginalRequestView.jsx';
 import CopyButton from './CopyButton.jsx';
+import GlowCard from './GlowCard.jsx';
 import {
   formatBriefForCopy,
   formatChecklistForCopy,
@@ -31,7 +32,7 @@ function QuoteBadge({ quote, verified }) {
 }
 
 const INPUT_BASE =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+  'mt-1 w-full rounded-lg border border-slate-300 bg-white/95 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]';
 
 // Auto-growing textarea so long questions and reasons never clip.
 function AutoGrowTextarea({ value, onChange, placeholder, ariaLabel, className }) {
@@ -122,26 +123,26 @@ export default function ResultsView({
 
       {/* Compact summary counts */}
       <section aria-label="Analysis summary" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+        <GlowCard as="div" className="rounded-xl border border-emerald-200 bg-emerald-50/85 p-3 backdrop-blur-sm">
           <p className="text-xs font-medium text-emerald-800">Confirmed</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-900">
             {confirmed.length}
           </p>
-        </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+        </GlowCard>
+        <GlowCard as="div" className="rounded-xl border border-amber-200 bg-amber-50/85 p-3 backdrop-blur-sm">
           <p className="text-xs font-medium text-amber-800">Unclear</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900">{unclear.length}</p>
-        </div>
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+        </GlowCard>
+        <GlowCard as="div" className="rounded-xl border border-rose-200 bg-rose-50/85 p-3 backdrop-blur-sm">
           <p className="text-xs font-medium text-rose-800">Missing</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-rose-900">{missing.length}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3">
+        </GlowCard>
+        <GlowCard as="div" className="rounded-xl border border-slate-200/90 bg-white/90 p-3 backdrop-blur-sm">
           <p className="text-xs font-medium text-slate-600">Vague Words</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
             {vagueTerms.length}
           </p>
-        </div>
+        </GlowCard>
       </section>
 
       {verification?.downgradedToUnclear > 0 && (
@@ -154,7 +155,7 @@ export default function ResultsView({
 
       {/* Confirmed, Unclear, Missing breakdown */}
       <section aria-label="Scope breakdown" className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
+        <GlowCard as="div" className="rounded-xl border border-emerald-200 bg-white/90 p-4 shadow-sm backdrop-blur-sm">
           <h2 className="text-base font-semibold text-emerald-900">
             Confirmed ({confirmed.length})
           </h2>
@@ -173,9 +174,9 @@ export default function ResultsView({
               ))}
             </ul>
           )}
-        </div>
+        </GlowCard>
 
-        <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-sm">
+        <GlowCard as="div" className="rounded-xl border border-amber-200 bg-white/90 p-4 shadow-sm backdrop-blur-sm">
           <h2 className="text-base font-semibold text-amber-900">Unclear ({unclear.length})</h2>
           {unclear.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Nothing flagged as unclear.</p>
@@ -190,9 +191,9 @@ export default function ResultsView({
               ))}
             </ul>
           )}
-        </div>
+        </GlowCard>
 
-        <div className="rounded-xl border border-rose-200 bg-white p-4 shadow-sm">
+        <GlowCard as="div" className="rounded-xl border border-rose-200 bg-white/90 p-4 shadow-sm backdrop-blur-sm">
           <h2 className="text-base font-semibold text-rose-900">Missing ({missing.length})</h2>
           {missing.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">No major missing details spotted.</p>
@@ -206,13 +207,13 @@ export default function ResultsView({
               ))}
             </ul>
           )}
-        </div>
+        </GlowCard>
       </section>
 
       {/* Flagged Vague Words */}
-      <section
+      <GlowCard
         aria-labelledby="vague-terms-heading"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="rounded-xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-6"
       >
         <h2 id="vague-terms-heading" className="text-base font-semibold text-slate-900">
           Flagged Vague Words ({vagueTerms.length})
@@ -234,12 +235,12 @@ export default function ResultsView({
             ))}
           </ul>
         )}
-      </section>
+      </GlowCard>
 
       {/* Editable Draft Brief */}
-      <section
+      <GlowCard
         aria-labelledby="brief-heading"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="rounded-xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -247,7 +248,7 @@ export default function ResultsView({
               Draft Brief
             </h2>
             {hasEdits && (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+              <span className="rounded-md bg-[#e8eef5] px-2 py-0.5 text-xs font-medium text-[#0f2440]">
                 Edited
               </span>
             )}
@@ -355,12 +356,12 @@ export default function ResultsView({
             />
           </div>
         </div>
-      </section>
+      </GlowCard>
 
       {/* Editable Deliverables Checklist (Confirmed only) */}
-      <section
+      <GlowCard
         aria-labelledby="checklist-heading"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="rounded-xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="checklist-heading" className="text-base font-semibold text-slate-900">
@@ -387,7 +388,7 @@ export default function ResultsView({
                     checked={entry.checked}
                     onChange={(e) => updateChecklistItem(entry.id, { checked: e.target.checked })}
                     aria-label={`Mark deliverable ${idx + 1} complete`}
-                    className="mt-2 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="mt-2 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#0f2440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
                   />
                   <div className="min-w-0 flex-1">
                     <input
@@ -396,7 +397,7 @@ export default function ResultsView({
                       onChange={(e) => updateChecklistItem(entry.id, { item: e.target.value })}
                       placeholder="Deliverable item"
                       aria-label={`Deliverable ${idx + 1} text`}
-                      className={`w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                      className={`w-full rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] ${
                         entry.checked ? 'line-through text-slate-500' : ''
                       }`}
                     />
@@ -413,7 +414,7 @@ export default function ResultsView({
                     type="button"
                     onClick={() => removeChecklistItem(entry.id)}
                     aria-label={`Remove deliverable ${idx + 1}`}
-                    className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors duration-150 hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
                   >
                     Remove
                   </button>
@@ -426,16 +427,16 @@ export default function ResultsView({
         <button
           type="button"
           onClick={addChecklistItem}
-          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#0f2440] transition-colors duration-150 hover:border-[#0f2440]/50 hover:bg-[#e8eef5] active:bg-[#cfdceb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
         >
           + Add deliverable
         </button>
-      </section>
+      </GlowCard>
 
       {/* Editable Client Questions ordered High, Medium, Low */}
-      <section
+      <GlowCard
         aria-labelledby="questions-heading"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="rounded-xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="questions-heading" className="text-base font-semibold text-slate-900">
@@ -462,7 +463,7 @@ export default function ResultsView({
                     value={entry.priority}
                     onChange={(e) => updateQuestion(entry.id, { priority: e.target.value })}
                     aria-label={`Priority for question ${idx + 1}`}
-                    className={`w-28 shrink-0 rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                    className={`w-28 shrink-0 rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] ${
                       PRIORITY_STYLES[entry.priority] || PRIORITY_STYLES.Low
                     }`}
                   >
@@ -475,13 +476,13 @@ export default function ResultsView({
                     onChange={(e) => updateQuestion(entry.id, { question: e.target.value })}
                     placeholder="Question for the client"
                     ariaLabel={`Question ${idx + 1} text`}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="w-full rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-sm font-medium leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
                   />
                   <button
                     type="button"
                     onClick={() => removeQuestion(entry.id)}
                     aria-label={`Remove question ${idx + 1}`}
-                    className="self-end rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-start"
+                    className="self-end rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors duration-150 hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] sm:self-start"
                   >
                     Remove
                   </button>
@@ -491,7 +492,7 @@ export default function ResultsView({
                   onChange={(e) => updateQuestion(entry.id, { reason: e.target.value })}
                   placeholder="Why this question matters (optional)"
                   ariaLabel={`Reason for question ${idx + 1}`}
-                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs leading-relaxed text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-xs leading-relaxed text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
                 />
               </li>
             ))}
@@ -501,11 +502,11 @@ export default function ResultsView({
         <button
           type="button"
           onClick={addQuestion}
-          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#0f2440] transition-colors duration-150 hover:border-[#0f2440]/50 hover:bg-[#e8eef5] active:bg-[#cfdceb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
         >
           + Add question
         </button>
-      </section>
+      </GlowCard>
     </div>
   );
 }

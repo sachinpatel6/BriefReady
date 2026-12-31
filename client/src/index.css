@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+:root {
+  --accent-navy: #0f2440;
+  --accent-navy-hover: #1a3a63;
+  --accent-navy-active: #09172a;
+}
+
+/* Soft cursor-following glow inside result cards */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-opacity: 0;
+}
+
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--glow-opacity);
+  transition: opacity 180ms ease;
+  background: radial-gradient(
+    260px circle at var(--glow-x) var(--glow-y),
+    rgba(15, 36, 64, 0.11),
+    transparent 70%
+  );
+}
+
+.glow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .glow-card::before {
+    display: none;
+  }
+}

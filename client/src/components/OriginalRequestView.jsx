@@ -1,3 +1,5 @@
+import GlowCard from './GlowCard.jsx';
+
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -39,9 +41,9 @@ function renderHighlightedText(text, vagueTerms) {
 
 export default function OriginalRequestView({ originalRequest, vagueTerms }) {
   return (
-    <section
+    <GlowCard
       aria-labelledby="original-request-heading"
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      className="rounded-xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="original-request-heading" className="text-base font-semibold text-slate-900">
@@ -54,9 +56,9 @@ export default function OriginalRequestView({ originalRequest, vagueTerms }) {
           </span>
         )}
       </div>
-      <p className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-800 sm:text-base">
+      <p className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50/95 p-3.5 text-sm leading-relaxed text-slate-800 sm:text-base">
         {renderHighlightedText(originalRequest, vagueTerms)}
       </p>
-    </section>
+    </GlowCard>
   );
 }

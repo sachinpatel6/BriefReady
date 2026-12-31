@@ -18,7 +18,7 @@ export default function RequestInput({
   return (
     <section
       aria-labelledby="request-heading"
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      className="rounded-xl border border-white/75 bg-white/72 p-4 shadow-sm ring-1 ring-slate-900/5 backdrop-blur-md sm:p-6"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label
@@ -33,7 +33,7 @@ export default function RequestInput({
             type="button"
             onClick={onTryExample}
             disabled={loading}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-slate-300 bg-white/90 px-3 py-1.5 text-sm font-medium text-[#0f2440] transition-colors duration-150 hover:border-[#0f2440]/40 hover:bg-[#e8eef5] active:bg-[#cfdceb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Try an example
           </button>
@@ -42,7 +42,7 @@ export default function RequestInput({
               type="button"
               onClick={onClear}
               disabled={loading}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-200/80 hover:text-[#0f2440] active:bg-slate-300/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Clear
             </button>
@@ -59,15 +59,16 @@ export default function RequestInput({
           onChange={(e) => onChange(e.target.value)}
           disabled={loading}
           placeholder="Example: Hi, I need a modern simple website for my clinic ASAP..."
-          className={`w-full resize-y rounded-lg border px-3 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-600 sm:text-base ${
-            isOverLimit ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+          className={`w-full resize-y rounded-lg border bg-white/95 px-3 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] disabled:cursor-not-allowed disabled:bg-slate-100/90 disabled:text-slate-600 sm:text-base ${
+            isOverLimit ? 'border-rose-400 bg-rose-50/70' : 'border-slate-300'
           }`}
         />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-600">
-            <span className="font-semibold text-slate-700">Privacy note:</span> Do not paste
-            confidential or sensitive client data.
+          <p className="text-xs text-slate-700">
+            <span className="font-semibold text-slate-900">Privacy note:</span> Do not paste
+            confidential or sensitive client data. Text is sent to Google Gemini, whose free tier
+            may use and review it.
           </p>
           <span
             className={`text-xs font-medium tabular-nums ${
@@ -101,14 +102,14 @@ export default function RequestInput({
               <button
                 type="button"
                 onClick={onCancelOverwrite}
-                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors duration-150 hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
               >
                 Keep editing
               </button>
               <button
                 type="button"
                 onClick={onConfirmOverwrite}
-                className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-amber-800 active:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440]"
               >
                 {overwritePrompt === 'clear' ? 'Discard & clear' : 'Overwrite & analyse'}
               </button>
@@ -120,7 +121,7 @@ export default function RequestInput({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400 sm:w-auto"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#0f2440] bg-[#0f2440] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:border-[#1a3a63] hover:bg-[#1a3a63] active:border-[#09172a] active:bg-[#09172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] disabled:cursor-not-allowed disabled:border-[#0f2440]/55 disabled:bg-[#0f2440]/55 sm:w-auto"
           >
             {loading && (
               <span

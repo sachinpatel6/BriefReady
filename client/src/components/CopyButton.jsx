@@ -29,12 +29,12 @@ export default function CopyButton({ label, getText }) {
       type="button"
       onClick={handleCopy}
       aria-live="polite"
-      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:text-sm ${
+      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2440] sm:text-sm ${
         status === 'copied'
           ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
           : status === 'error'
             ? 'border-rose-300 bg-rose-50 text-rose-800'
-            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            : 'border-slate-300 bg-white/90 text-[#0f2440] hover:border-[#0f2440]/40 hover:bg-[#e8eef5] active:bg-[#cfdceb]'
       }`}
     >
       {buttonText}
